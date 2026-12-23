@@ -8,7 +8,7 @@ Bisa dipasang di layar utama HP dan dimainkan tanpa internet.
 
 ## Isi folder
 
-- `docs/`: versi jadi yang ditayangkan GitHub Pages. Jangan diedit langsung.
+- `docs/`: versi jadi. Jangan diedit langsung. Isinya sama dengan cabang `gh-pages`, yang ditayangkan GitHub Pages.
 - `src/`, `css/`, `index.html`: kode game. Aturan tiap permainan ada di `src/sim-*.js`.
 - `aset/`: karakter, gerakan, tekstur, dan gambar kartu.
 - `tools/`: skrip pembuat karakter, logo, dan versi jadi.
@@ -18,6 +18,12 @@ Bisa dipasang di layar utama HP dan dimainkan tanpa internet.
 ```bash
 npm install
 python3 tools/pwa.py node_modules/three tools/huruf docs
+```
+
+Setelah `docs/` di-commit, tayangkan dengan:
+
+```bash
+sh tools/tayang.sh
 ```
 
 Sumber dan lisensi bahan ada di `aset/LISENSI.txt`.
