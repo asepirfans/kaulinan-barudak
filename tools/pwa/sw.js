@@ -1,0 +1,8 @@
+// Semua berkas disimpan sekali, lalu dibuka dari HP. Versi berganti kalau isi berkas berubah.
+const VERSI = '@@VERSI@@', SIMPAN = 'kaulinan-' + VERSI, BERKAS = @@BERKAS@@;
+self.addEventListener('install', (e) => e.waitUntil((async () => { const c = await caches.open(SIMPAN), sisa = [...BERKAS]; const kerja = async () => { while (sisa.length) { const f = sisa.shift(), sudah = await cocokLama(f); if (sudah) { await c.put(f[0], sudah); continue; } const r = await fetch(new Request(f[0], { cache: 'reload' })); if (!r.ok) throw new Error(f[0]); await c.put(f[0], r); await c.put(f[0] + '?sidik=' + f[1], new Response('')); } }; await Promise.all([1, 2, 3, 4].map(kerja)); })()));
+/** Berkas yang isinya sama dengan versi lama tidak diunduh lagi. */
+async function cocokLama([u, sidik]) { for (const k of await caches.keys()) { if (k === SIMPAN || !k.startsWith('kaulinan-')) continue; const c = await caches.open(k); if (await c.match(u + '?sidik=' + sidik)) { const r = await c.match(u); if (r) { (await caches.open(SIMPAN)).put(u + '?sidik=' + sidik, new Response('')); return r; } } } return null; }
+self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('kaulinan-') && k !== SIMPAN) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('message', (e) => { if (e.data === 'ganti') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith((async () => { const c = await caches.open(SIMPAN), r = await c.match(e.request.mode === 'navigate' ? './index.html' : e.request, { ignoreSearch: true }); return r || fetch(e.request); })()); });

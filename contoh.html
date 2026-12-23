@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kaulinan Barudak: karakter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@500;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#f0a65a;color:#fff3d8;font:500 15px/1.35 Figtree,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font:400 clamp(34px,6vw,60px)/1 Chango,system-ui;color:#fff3d8;text-shadow:0 3px 0 #7a2f16;pointer-events:none}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:0 0 max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:8px}
+.baris{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 2px 2px}.baris::-webkit-scrollbar{display:none}
+button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#3b1a12e0;color:#fff3d8;font:700 15px Figtree,system-ui;cursor:pointer}button[aria-pressed=true]{background:#ffc93c;color:#3b1a12}button:focus-visible{outline:3px solid #fff3d8;outline-offset:2px}
+@media(min-width:900px){#panel{right:auto;width:auto;max-width:560px}.baris{flex-wrap:wrap}}
+#muat{position:fixed;inset:0;display:grid;place-items:center;font:400 24px Chango,system-ui;background:#f0a65a}#muat[hidden]{display:none}
+</style></head><body>
+<canvas id="k" aria-label="Karakter, bisa diputar dengan digeser"></canvas><h1>Asep</h1>
+<div id="panel"><div class="baris" id="siapa" role="group" aria-label="Karakter"></div><div class="baris" id="gerak" role="group" aria-label="Gerakan"></div><div class="baris" id="muka" role="group" aria-label="Ekspresi"></div></div><div id="muat">Bentar…</div>
+<script type="module" src="./src/contoh.js"></script></body></html>
