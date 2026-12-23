@@ -1,0 +1,53 @@
+{
+ "id": "./",
+ "name": "Kaulinan Barudak",
+ "short_name": "Kaulinan",
+ "description": "Tujuh permainan anak kampung Sunda dalam satu game 3D.",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#a8441f",
+ "theme_color": "#a8441f",
+ "categories": [
+  "games",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "ikon/ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon/ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon/ikon-topeng-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "ikon/layar-lebar.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide"
+  },
+  {
+   "src": "ikon/layar-tegak.png",
+   "sizes": "720x1280",
+   "type": "image/png",
+   "form_factor": "narrow"
+  }
+ ]
+}
