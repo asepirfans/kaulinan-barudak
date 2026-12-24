@@ -74,7 +74,7 @@ def pahat(o, w, urut):
                 v = P - [x, y, z]; l = np.linalg.norm(v, axis=1); dd = l - rr; s = dd < best
                 if not s.any(): continue
                 o0 = np.array([x, y, z]) - H; o0 /= np.linalg.norm(o0); e1 = np.cross(o0, [.2, .9, .4]); e1 /= np.linalg.norm(e1); e2 = np.cross(o0, e1); vv = v[s] / l[s][:, None]; pol = np.arccos(np.clip(vv @ o0, -1, 1)); fi = np.arctan2(vv @ e2, vv @ e1); sg = 1 if k % 2 else -1; d[s] = .0042 * np.sin(pol * 7.5 + sg * fi + k); best = np.where(s, dd, best)
-        elif jenis == 'bob':
+        elif jenis in ('bob', 'gondrong', 'kuncir', 'ekor'):
             f = az2 * 1.0; d = .0030 * (np.abs(np.sin(f * 17 + noise(N3(f * 3, el * 2, f * 0)) * 1.6)) ** .6 - .7) + .0014 * noise(N3(f * 60, el * 5, f * 0)); d *= ss(1.45, 1.15, el)
         else: d = .0015 * noise(N3(az2 * 34, el * 9, az2 * 0)) + .0011 * noise(N3(az2 * 80, el * 16, az2 * 0))
         geser(o, d * h)

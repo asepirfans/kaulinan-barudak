@@ -64,7 +64,11 @@ const set = {
   kentongan: () => { for (const d of [0, 0.18, 0.36, 0.7, 0.88, 1.06]) { tone(520, 470, 0.09, 0.4, 'triangle', d); tone(1040, 980, 0.05, 0.15, 'sine', d); } },
   burung: () => { const f = 2400 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(f, f * (1.12 + Math.random() * 0.2), 0.07, 0.035, 'sine', i * 0.13); },
   ayam: () => { for (const [d, f, l] of [[0, 620, 0.12], [0.16, 780, 0.12], [0.32, 900, 0.5]]) tone(f, f * 0.85, l, 0.05, 'sawtooth', d); },
+  yel: () => { for (const d of [0, .34, .68, .85, 1.02, 1.36, 1.70, 1.87, 2.04]) for (let i = 0; i < 3; i++) hiss(1500 + Math.random() * 900, 1.1, .055, .13, d + Math.random() * .03); for (const [d, f] of [[0, 300], [.34, 340], [.68, 390], [1.36, 300], [1.70, 340], [2.04, 390]]) for (const k of [1, 1.26, .75]) tone(f * k, f * k * .94, .24, .028, 'sawtooth', d + Math.random() * .03); },
+  wow: () => { for (const k of [1, 1.2, .8, 1.5]) tone(250 * k, 420 * k, .5, .035, 'sawtooth', Math.random() * .05); hiss(1100, .8, .6, .22, 0, .12); },
   bebek: () => { for (const d of [0, 0.2, 0.36, 0.6]) tone(480 + Math.random() * 90, 260, 0.13, 0.22, 'sawtooth', d); },
 };
 export const play = (name, arg) => { if (ctx && !sound.muted && !document.hidden) set[name]?.(arg); };
+/** Riuh penonton yang nyambung terus; k 0 = mati. */
+let riuh; export function ramai(k) { if (!ctx || (!riuh && !k)) return; if (!riuh) { const g = ctx.createGain(); g.gain.value = 0; for (const [f, q, v] of [[480, .9, .55], [1050, 1.4, .3], [2100, 2, .08]]) { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), w = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7 + Math.random() * .4; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; w.gain.value = v; l.frequency.value = 2.1 + Math.random() * 3; lg.gain.value = v * .4; l.connect(lg).connect(w.gain); s.connect(b).connect(w).connect(g); s.start(0, Math.random()); l.start(); } g.connect(out); riuh = g; } riuh.gain.setTargetAtTime(k ? .025 + .17 * Math.min(1.2, k) ** 1.6 : 0, ctx.currentTime, .25); }
 let jeda = 3; export function suasana(dt) { if ((jeda -= dt) < 0) { jeda = 2 + Math.random() * 6; play(Math.random() < 0.12 ? 'ayam' : 'burung'); } }

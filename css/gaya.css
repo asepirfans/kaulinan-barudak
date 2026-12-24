@@ -149,7 +149,7 @@ body:not([data-mode=main]) #tahan,[data-mode=muat] #alat,[data-mode=siap] #alat,
 #aksi button{position:absolute;pointer-events:auto;border-radius:50%;background:#2b140bc9;touch-action:none;font-size:14px}
 #aksi button.on{background:var(--tanah)}
 #ta{right:0;bottom:0;width:98px;height:98px;background:#a8441fe6!important;font-size:17px!important}
-#tb{right:108px;bottom:4px;width:74px;height:74px}#tc{right:62px;bottom:104px;width:74px;height:74px}
+#tb{right:108px;bottom:4px;width:74px;height:74px}#tc{right:62px;bottom:104px;width:74px;height:74px}#td{right:142px;bottom:84px;width:68px;height:68px;background:#ffc928!important;color:var(--tua)}#td.on{background:#fff6e2!important}
 .sentuh[data-game=kaleci] #stik,.sentuh[data-game=kaleci] #aksi{display:none}
 [data-game=kaleci] #bicara,[data-game=layang] #bicara{bottom:auto;top:78px}
 .sentuh #bicara{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 92px)}
@@ -291,3 +291,9 @@ body:not([data-mode=main]) #tahan,[data-mode=muat] #alat,[data-mode=siap] #alat,
 @media(max-height:460px){#misi{max-width:180px;font-size:13px}}
 @media(orientation:portrait){[data-game=kaleci] #bicara,.sentuh[data-game=kaleci] #bicara{top:calc(max(12px,env(safe-area-inset-top)) + 156px)}}
 @media(orientation:landscape){[data-game=kaleci] #bicara,.sentuh[data-game=kaleci] #bicara{top:14px;bottom:auto;left:calc(50% + 46px);max-width:clamp(230px,calc(100vw - 500px),350px);font-size:14px;line-height:1.3;padding:8px 14px}}
+
+.lawan{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.lawan label{position:relative;cursor:pointer}.lawan input{position:absolute;opacity:0;inset:0;width:100%;height:100%}
+.lawan span{display:grid;justify-items:center;padding:5px 2px 4px;border-radius:11px;border:2.5px solid transparent;transition:transform .15s}
+.lawan svg{width:100%;max-width:40px;height:auto}.lawan b{display:none}
+.lawan input:checked+span{background:#ffe08a;border-color:var(--tua);transform:scale(1.08)}.lawan input:focus-visible+span{outline:3px solid var(--tanah)}

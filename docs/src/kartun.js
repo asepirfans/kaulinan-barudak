@@ -122,8 +122,8 @@ export class Jejak extends THREE.Mesh {
   taruh(i, a, b, h, y, s) { const p = this.geometry.attributes.position, c = this.geometry.attributes.color, dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, m = 1 + h * 2.5, ux = dx / l, uz = dz / l, pj = (l / 2 + .030 * s) * m, lb = .062 * s * m, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([u, v], k) => { p.setXYZ(i * 4 + k, x + ux * pj * u - uz * lb * v, y + .008, z + uz * pj * u + ux * lb * v); c.setW(i * 4 + k, .62 * Math.max(0, 1 - h / .30) ** 2); }); p.needsUpdate = c.needsUpdate = true; }
 }
 /** Tiap orang punya muka sendiri: bahan kepala digandakan, bobotnya diisi tiap frame. */
-export function mukaSendiri(badan) {
+export function mukaSendiri(badan, ciri = null) {
   let k = null, gr = null; badan.traverse((o) => { if (o.name === 'kepala') k = o; else if (o.name === 'garis_kepala') gr = o; }); if (!k) return null;
-  const u = { ...k.material.userData.u, uE: { value: new Float32Array(KUNCI.length) }, uLirik: { value: new THREE.Vector2() } }, a = k.material = cat('kepala', k.material.userData.pesan); a.userData.u = u; const b = gr.material = garis(true); b.userData.u = u;
+  const u = { ...k.material.userData.u, uE: { value: new Float32Array(KUNCI.length) }, uLirik: { value: new THREE.Vector2() } }; if (ciri) { const c = Float32Array.from(u.uC.value); for (const n in ciri) c[NC.indexOf(n)] = ciri[n]; u.uC = { value: c }; } const a = k.material = cat('kepala', k.material.userData.pesan); a.userData.u = u; const b = gr.material = garis(true); b.userData.u = u;
   const tulis = (n, lirik) => { KUNCI.forEach((x, i) => { u.uE.value[i] = n[x] || 0; }); u.uLirik.value.set(Math.max(-1, Math.min(1, lirik.x * 1.5)), Math.max(-1, Math.min(1, lirik.y * 1.6))); }; tulis.bobot = u.uE.value; return tulis;
 }
