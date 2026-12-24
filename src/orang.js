@@ -64,7 +64,7 @@ export class Gudang {                                    // satu kali muat, dipa
   }
   tekstur(n) { this.tx ||= {}; return this.tx[n] ||= new THREE.TextureLoader().loadAsync(this.dasar + 'tekstur/' + n + (/rambut|bulu/.test(n) ? '.webp' : '.jpg')).then((t) => { t.flipY = false; if (!n.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }); }
   async orang(nama) {
-    if (this.kartun?.includes(nama)) { this.muatan[nama] = rakit(await (await fetch(this.dasar + `kartun-${nama}.json`)).json(), NOMOR[nama] && sablon(nama), !!this.lod); return; }
+    if (this.kartun?.includes(nama)) { const d = await (await fetch(this.dasar + `kartun-${nama}.json`)).json(), dt = d.bagian.badan.t ? await new THREE.TextureLoader().loadAsync(this.dasar + `detail-${nama}.webp`) : null; if (dt) { dt.flipY = false; dt.anisotropy = 4; } this.muatan[nama] = rakit(d, NOMOR[nama] && sablon(nama), !!this.lod, dt); return; }
     const cewek = ['siti', 'eneng', 'imas'].includes(nama), k = cewek ? 'p' : 'l', kk = 'l', rb = RAMBUT[nama], [kulitMuka, bolaMata, kulitBadan, kaos, kaosN, bulu, rambut] = await Promise.all(['kulit_' + k, 'mata', 'badan_' + k, 'kaos_' + kk, 'kaos_' + kk + '_n', 'bulu', rb && 'rambut_' + rb].map((n) => n && this.tekstur(n))), terang = cewek ? 1.15 : ['ucup', 'dede'].includes(nama) ? 1.3 : 1.4;
     const g = (await new GLTFLoader().parseAsync(await ambilBiner(this.dasar + nama + '.json'), '')).scene;
     const ringkas = this.lod && (await this.lod)[nama];
