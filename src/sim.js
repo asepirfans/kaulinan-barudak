@@ -142,13 +142,13 @@ export class Game {
     } else if (down) {
       if (p.y <= 0) { p.vx *= 0.93; p.vz *= 0.93; }
     } else if (p.flipT > 0 || p.diveT > 0) {             // lagi di udara: tidak ada pijakan buat belok
-      if (p.y <= 0) { p.vx *= 0.9; p.vz *= 0.9; }
+      if (p.y <= 0) { p.vx *= 0.88; p.vz *= 0.88; } else if (p.diveT > 0 && p.arahZ !== undefined && (p.z - p.arahZ) * p.lateral > 0) p.vz *= 0.86;
     } else if (p.kecohT > 0 || p.bangunT > 0) { p.vx *= 0.94; p.vz *= 0.94; } else if (p.skillT > 0) this.gerakSkill(p); else {
       const len = hyp(want.x, want.z), m = len > 1 ? 1 / len : 1;
       const sprint = want.sprint && len > 0.3 && p.stamina > 0.03;
       p.stamina = clamp(p.stamina + (sprint ? -0.26 : 0.17) * DT, 0, 1);
       let v = sprint ? SPRINT : RUN;
-      if (this.ball.owner === p) v *= p.ayun ? 0.45 : p.charge >= 0 ? 0.62 : 0.92; if (p.goyahT > 0) v *= 0.7;
+      if (this.ball.owner === p) v *= p.ayun ? 0.72 : p.charge >= 0 ? 0.62 : 0.92; if (p.goyahT > 0) v *= 0.7;
       if (!(this.human && p.team === 0)) v *= this.skill(p).speed;
       const g = this.vehicle;                            // wangi bakso bikin langkah berat
       if (g && !g.nyeruduk && hyp(p.x - g.x, p.z - g.z) < g.r + 1.3) v *= g.kind === 'bebek' ? 0.5 : 0.68;
@@ -189,6 +189,7 @@ export class Game {
       if (i.skill) { if (!this.salto(p, i.z)) this.jurusKosong = true; }
       else if (i.shootDown && !this.volley(p, i.z)) this.slide(p, i);
       else if (i.pass && b.owner?.team !== 0) this.me = this.players[p.n === 1 ? 2 : 1];
+      if (b.target === p && !b.owner && p.skillT <= 0 && !p.ayun) { const mu = b.y > 0.6 ? 0.36 : 0, w = this.toward(p, b.x + b.vx * 0.22 - Math.sin(p.face) * mu, b.z + b.vz * 0.22 - Math.cos(p.face) * mu, true), k = hyp(b.x - p.x, b.z - p.z) < 1.2 ? 0.9 : 0.72; return { ...i, x: i.x * (1 - k) + w.x * k, z: i.z * (1 - k) + w.z * k, sprint: w.sprint }; }   // yang mau dioper menyambut bolanya
     }
     return i;
   }
@@ -226,7 +227,7 @@ export class Game {
     this.emit('kick', { power, x: b.x, z: b.z, who: p });
   }
 
-  shoot(p, charge, aimZ) { if (p.ayun) return; this.mulaiAyun(p, 0.15 + charge * 0.05, 'tembak', charge, Math.atan2(FIELD.x * p.dir - p.x, clamp(aimZ, -1, 1) * 1.35 - p.z), () => this.tembak(p, charge, aimZ)); }
+  shoot(p, charge, aimZ) { if (p.ayun) return; this.mulaiAyun(p, 0.2 + charge * 0.05, 'tembak', charge, Math.atan2(FIELD.x * p.dir - p.x, clamp(aimZ, -1, 1) * 1.35 - p.z), () => this.tembak(p, charge, aimZ)); }
   tembak(p, charge, aimZ, move = '') {
     const b = this.ball, r = this.rng;
     const gx = FIELD.x * p.dir, d = Math.max(1.5, hyp(gx - b.x, b.z));
@@ -258,8 +259,8 @@ export class Game {
   salto(p, aimZ) {
     const b = this.ball; if (b.owner || p.y > 0 || p.stunT > 0 || p.kecohT > 0 || p.slideT > 0) return false;
     const T = SALTO.naik, q = this.nanti(T), d = hyp(q.x - p.x, q.z - p.z); if (d > 1.9 || q.y < 0.75 || q.y > 2.7) return false;
-    const f = Math.atan2(-(FIELD.x * p.dir - p.x), p.z); this.mulaiAyun(p, T, 'salto', 1, f, () => { this.tembak(p, 0.9, aimZ, 'salto'); this.emit('volley', { move: 'salto', who: p }); });
-    p.vx = (q.x - p.x) / T; p.vz = (q.z - p.z) / T; const sp = hyp(p.vx, p.vz); if (sp > 7) { p.vx *= 7 / sp; p.vz *= 7 / sp; } p.vy = 5.9; p.y = 0.01; p.flipT = SALTO.lama; p.stamina = Math.max(0, p.stamina - 0.12); this.emit('salto', { who: p }); return true;
+    const f = Math.atan2(-(FIELD.x * p.dir - p.x), p.z), yk = clamp(q.y, 1.95, 2.45), mx = Math.sin(f) * 0.30, mz = Math.cos(f) * 0.30; b.vy = (yk - b.y) / T + 0.5 * GRAVITY * T; this.mulaiAyun(p, T, 'salto', 1, f, () => { this.tembak(p, 0.9, aimZ, 'salto'); this.emit('volley', { move: 'salto', who: p }); });
+    p.vx = (q.x + mx - p.x) / T; p.vz = (q.z + mz - p.z) / T; const sp = hyp(p.vx, p.vz); if (sp > 7) { p.vx *= 7 / sp; p.vz *= 7 / sp; } p.vy = 5.7; p.y = 0.01; p.flipT = SALTO.lama; p.stamina = Math.max(0, p.stamina - 0.12); this.emit('salto', { who: p }); return true;
   }
 
   // ---------- jurus gocek ----------
@@ -274,10 +275,10 @@ export class Game {
   /** Badan dan bola selama jurus. Bola selalu digerakkan oleh sentuhan, bukan ditempel. */
   gerakSkill(p) {
     const k = p.skill, b = this.ball, T = JURUS[k.j], u = 1 - p.skillT / T, a = 1 - Math.exp(-13 * DT), laju = (v, x = k.ax, z = k.az) => { p.vx += (x * v - p.vx) * a; p.vz += (z * v - p.vz) * a; }; if (b.owner !== p && !['sombrero', 'cungkil'].includes(k.j)) { p.skillT = 0; return; }
-    if (k.j === 'gocek') { if (u < 0.42) laju(1.8, Math.sin(k.f0), Math.cos(k.f0)); else { laju(8.2); const t = Math.atan2(k.ax, k.az), d = Math.atan2(Math.sin(t - p.face), Math.cos(t - p.face)); p.face += d * 0.28; if (!k.sudah) { k.sudah = true; this.tapak(p, 1.15, 0.3, k.ax, k.az, 8.2); } } }
+    if (k.j === 'gocek') { if (u < 0.42) laju(1.8, Math.sin(k.f0), Math.cos(k.f0)); else { laju(8.2); const t = Math.atan2(k.ax, k.az), d = Math.atan2(Math.sin(t - p.face), Math.cos(t - p.face)); p.face += d * 0.28; if (!k.sudah) { k.sudah = true; p.sentuhT = 0.2; this.emit('sentuh', { x: b.x, z: b.z, kuat: 7 }); } } }
     else if (k.j === 'putar') laju(4.4);
     else if (k.j === 'sombrero') { laju(u < 0.4 ? 3 : 7.8); if (!k.sudah && u > 0.38) { k.sudah = true; const t = 0.76; this.kick(p, k.ax * 5.2, 0.5 * GRAVITY * t - b.y / t, k.az * 5.2, 0.3); b.target = p; b.lock = null; p.jenis = 'cungkil'; } }
-    else { laju(0.6); if (!k.sudah && u > 0.42) { k.sudah = true; const t = 0.9; this.kick(p, Math.sin(p.face) * 0.35 + p.vx, 0.5 * GRAVITY * t, Math.cos(p.face) * 0.35 + p.vz, 0.25); b.target = p; b.lockT = 0.3; p.jenis = 'cungkil'; } }
+    else { laju(0.6); if (!k.sudah && u > 0.42) { k.sudah = true; const t = 1.0; this.kick(p, Math.sin(p.face) * 0.60 + p.vx * 0.5, 0.5 * GRAVITY * t, Math.cos(p.face) * 0.60 + p.vz * 0.5, 0.25); b.target = p; b.lockT = 0.3; p.jenis = 'cungkil'; } }
   }
 
   pass(p, dir, lob) {
@@ -289,7 +290,7 @@ export class Game {
       return s(a) >= s(c) ? a : c;
     }) : null;
     if (to && this.human && p.team === 0) this.me = to;
-    this.mulaiAyun(p, p.keeper ? 0.24 : lob ? 0.16 : 0.12, jenis, 0.4, to ? Math.atan2(to.x - p.x, to.z - p.z) : p.face, () => this.oper(p, to, lob));
+    this.mulaiAyun(p, p.keeper ? 0.3 : lob ? 0.2 : 0.17, jenis, 0.4, to ? Math.atan2(to.x - p.x, to.z - p.z) : p.face, () => this.oper(p, to, lob));
   }
   oper(p, to, lob) {
     const b = this.ball, lead = lob ? 0.7 : 0.4;
@@ -335,7 +336,7 @@ export class Game {
       if (p.stunT > 0 || p.slideT > 0.3 || p.flipT > 0 || p.kecohT > 0 || p.ayun || (b.lock === p && b.lockT > 0)) continue;
       const d = hyp(p.x - b.x, p.z - b.z);
       if (p.keeper && (p.lihatT > 0 || p.diveT > 0 || speed > 7)) { if (this.tangkis(p, speed)) return; if (speed > 7 || p.diveT > 0) continue; }
-      if (b.y > 1.15 || d > (p.keeper ? 0.95 : 0.8)) continue;
+      if (b.y > 1.15 || d > (p.keeper ? 0.95 : b.y > 0.45 ? 0.55 : 0.75)) continue;
       if (speed > 13 && b.target !== p) {
         if (d > 0.5 || p.team === b.last.team) continue;
         b.vx *= -0.3; b.vz = b.vz * 0.3 + (this.rng() - 0.5) * 5; b.vy = 2.5;
@@ -348,7 +349,7 @@ export class Game {
 
   take(p) {
     const b = this.ball;
-    const r = p.keeper ? 0 : 0.22; Object.assign(b, { owner: p, last: p, vx: b.vx * r + p.vx * (1 - r), vy: 0, vz: b.vz * r + p.vz * (1 - r), target: null, via: null, move: '', sentuh: p.keeper ? 0 : 0.16, arah: p.face, lengkung: 0 }); p.ayun = null; p.skillT = 0; p.lihatT = 0;
+    const r = p.keeper ? 0 : 0.22; Object.assign(b, { owner: p, last: p, vx: b.vx * r + p.vx * (1 - r), vy: 0, vz: b.vz * r + p.vz * (1 - r), target: null, via: null, move: '', sentuh: 0, umur: 0, arah: Math.atan2(b.x - p.x, b.z - p.z), lengkung: 0 }); p.ayun = null; p.skillT = 0; p.lihatT = 0;
     p.holdT = 0; p.wait = 0; p.think = 0.25;
     if (this.human && p.team === 0 && !p.keeper) this.me = p;
   }
@@ -360,12 +361,12 @@ export class Game {
     k.lihatT += DT; const garis = k.x + k.dir * 0.28, t = (garis - b.x) / b.vx; if (t < -0.05 || t > 1.6 || k.lihatT < k.baca.lambat) return { x: 0, z: 0 };
     let y = b.y + b.vy * t - 0.5 * GRAVITY * t * t; if (y < 0) { const td = (b.vy + Math.sqrt(Math.max(0, b.vy * b.vy + 2 * GRAVITY * b.y))) / GRAVITY, vb = Math.max(0, (GRAVITY * td - b.vy) * 0.58), s2 = Math.max(0, t - td); y = Math.max(0, vb * s2 - 0.5 * GRAVITY * s2 * s2); } const z = b.z + b.vz * t + 0.5 * b.lengkung * t * t, dz = z + k.baca.ez * Math.min(1, t * 2.2) - k.z; k.tuju = { y, z, t };
     if (Math.abs(z) > FIELD.goalZ + 0.7 || y > FIELD.goalY + 0.5) return { x: 0, z: clamp(dz, -0.5, 0.5) }; const jauh = Math.abs(dz) - 0.42;
-    if (k.diveT <= 0 && k.y <= 0 && k.bangunT <= 0) { if (jauh > 0 && t < 0.16 + jauh / 5.4 + 0.05) { k.diveT = DIVE; k.lateral = Math.sign(dz); k.vz = k.lateral * Math.min(5.8, jauh / Math.max(0.12, t) + 0.8); k.vx *= 0.3; k.vy = clamp((y - 0.55) / Math.max(0.12, t) + 0.5 * GRAVITY * t, 1.6, 5); k.y = 0.01; k.bangunT = DIVE + 0.42; this.emit('terbang', { who: k }); } else if (jauh <= 0 && y > 1.55 && t < 0.24) { k.vy = 4.4; k.y = 0.01; } }
+    if (k.diveT <= 0 && k.y <= 0 && k.bangunT <= 0) { if (jauh > 0 && t < jauh / 5.2 + 0.09) { k.diveT = DIVE; k.lateral = Math.sign(dz); k.vz = k.lateral * Math.min(5.8, jauh / Math.max(0.14, t) + 0.25); k.arahZ = k.z + dz - k.lateral * 0.5; k.vx *= 0.3; k.vy = clamp((y - 0.55) / Math.max(0.12, t) + 0.5 * GRAVITY * t, 1.4, 4.4); k.y = 0.01; k.bangunT = DIVE + 0.42; this.emit('terbang', { who: k }); } else if (jauh <= 0 && y > 1.55 && t < 0.24) { k.vy = 4.4; k.y = 0.01; } }
     return { x: 0, z: clamp(dz * 2.6, -0.85, 0.85) };
   }
-  /** Bola menyentuh tangan kiper atau tidak: murni dari jangkauan badan waktu itu. */
+  /** Bola menyentuh tangan kiper atau tidak: murni dari jangkauan badan waktu itu. Waktu terbang badannya melintang, dari kaki sampai ujung tangan. */
   tangkis(k, speed) {
-    const b = this.ball, dx = b.x - k.x, terbang = k.diveT > 0, sisi = terbang ? k.lateral : 0, dz = b.z - (k.z + sisi * 0.38), rz = terbang ? 0.52 : 0.5, atas = terbang ? k.y + 1.05 : 1.62 + k.y; if (dx * k.dir > 0.62 || dx * k.dir < -0.3 || Math.abs(dz) > rz || b.y > atas || (k.bangunT > 0 && !terbang && b.y > 0.55)) return false; if (!terbang && speed > 7 && k.lihatT < (k.baca?.lambat || 0) && Math.abs(dz) > 0.3) return false;
+    const b = this.ball, dx = b.x - k.x, terbang = k.diveT > 0, sisi = terbang ? k.lateral : 0, sb = (b.z - k.z) * sisi, dz = terbang ? (sb < -0.35 || sb > 1.1 ? 9 : (sb > 0.75 ? 1 : -1) * sisi * Math.min(0.5, Math.abs(sb - 0.75) * 0.5)) : b.z - k.z, rz = terbang ? 0.52 : 0.5, atas = terbang ? k.y + 0.95 : 1.62 + k.y; if (dx * k.dir > 0.62 || dx * k.dir < -0.3 || Math.abs(dz) > rz || b.y > atas || (k.bangunT > 0 && !terbang && b.y > 0.55)) return false; if (!terbang && speed > 7 && k.lihatT < (k.baca?.lambat || 0) && Math.abs(dz) > 0.3) return false;
     const s = this.skill(k), pas = 1 - Math.abs(dz) / rz, pegang = clamp(1.5 - speed * 0.062 + pas * 0.35 + (s.keeper - 0.8) - (b.move ? 0.2 : 0) - (terbang ? 0.12 : 0), 0.05, 0.97);
     if (this.rng() < pegang) { k.tangkapT = 0.55; k.tangkapY = b.y; k.diSana = { x: b.x, y: b.y, z: b.z }; this.take(k); this.emit('save', { held: true, team: k.team, keras: speed > 11, who: k }); return true; }
     b.asal = b.last; const ke = Math.sign(dz) || (this.rng() < 0.5 ? -1 : 1); Object.assign(b, { vx: k.dir * speed * (0.12 + this.rng() * 0.22), vz: b.vz * 0.35 + ke * (2.5 + speed * 0.22), vy: Math.abs(b.vy) * 0.3 + 2.2 + this.rng() * 3, last: k, lock: k, lockT: 0.45, via: null, move: '', lengkung: 0 }); k.lihatT = 0; this.shot++; this.emit('save', { held: false, team: k.team, who: k }); return true;
@@ -385,24 +386,21 @@ export class Game {
   }
 
   // ---------- bola ----------
-  /** Satu sentuhan kaki: bola didorong supaya t detik lagi ada sejauh `depan` di depan badan. Bolanya melesat dulu lalu melambat, terus dikejar lagi. */
-  tapak(p, depan, t, ax, az, v = null) {
-    const b = this.ball, G = 3.1, s = p.sisi = -p.sisi, vx = v === null ? p.vx : ax * v, vz = v === null ? p.vz : az * v, tx = clamp(p.x + vx * t + ax * depan - az * s * -0.06, -FIELD.x + 0.25, FIELD.x - 0.25), tz = clamp(p.z + vz * t + az * depan - ax * s * 0.06, -FIELD.z + 0.25, FIELD.z - 0.25), k = G / (1 - Math.exp(-G * t));
-    b.vx = (tx - b.x) * k; b.vz = (tz - b.z) * k; const l = hyp(b.vx, b.vz), m = 17; if (l > m) { b.vx *= m / l; b.vz *= m / l; } b.umur = 0; b.sentuh = t; b.arah = Math.atan2(ax, az); p.sentuhT = 0.2; p.sentuhK = l; if (l > 1.5) this.emit('sentuh', { x: b.x, z: b.z, kuat: l });
-  }
   carry() {
     const b = this.ball, o = b.owner;
     if (!o) return; const fx = Math.sin(o.face), fz = Math.cos(o.face);
     if (o.keeper) { const a = 0.4; b.x += (clamp(o.x + fx * 0.4, -FIELD.x + 0.2, FIELD.x - 0.2) - b.x) * a; b.z += (clamp(o.z + fz * 0.4, -FIELD.z + 0.2, FIELD.z - 0.2) - b.z) * a; b.y += (0.85 + o.y - b.y) * a; b.vx = o.vx; b.vz = o.vz; b.vy = 0; return; }
     if (b.y > 0 || b.vy > 0) { b.vy -= GRAVITY * DT; b.y = Math.max(0, b.y + b.vy * DT); if (b.y === 0) b.vy = 0; }
-    const v = hyp(o.vx, o.vz), dekat = o.ayun ? 0.4 : 0.44, sk = o.skillT > 0 ? o.skill : null;
+    const v = hyp(o.vx, o.vz), sk = o.skillT > 0 ? o.skill : null; b.umur = (b.umur || 0) + DT;
     if (sk?.j === 'putar') { const u = 1 - o.skillT / JURUS.putar, th = o.face + sk.sisi * Math.PI * 2 * u, e = 1 - Math.exp(-22 * DT); b.x += (o.x + Math.sin(th) * 0.36 - b.x) * e; b.z += (o.z + Math.cos(th) * 0.36 - b.z) * e; b.vx = o.vx; b.vz = o.vz; b.sentuh = 0; o.sentuhT = 0.1; return; }   // telapak nempel di atas bola, bola ikut muter
-    if (o.ayun || v < 0.9 || (sk && !sk.sudah)) { const e = 1 - Math.exp((o.ayun ? -24 : -11) * DT), s = o.ayun ? -0.1 : 0; b.vx = ((o.x + fx * dekat + fz * s) - b.x) * e / DT; b.vz = ((o.z + fz * dekat - fx * s) - b.z) * e / DT; b.sentuh = Math.min(b.sentuh, 0.05); } else {
-      b.sentuh -= DT; const g = Math.exp(-3.1 * DT); b.vx *= g; b.vz *= g; const belok = Math.abs(Math.atan2(Math.sin(o.face - b.arah), Math.cos(o.face - b.arah))), dx = b.x - o.x, dz = b.z - o.z, d = hyp(dx, dz), sp = o.vx * fx + o.vz * fz;
-      b.umur = (b.umur || 0) + DT; if (d > 1.75) { b.owner = null; b.lock = null; o.charge = -1; b.target = o; return; }   // kejauhan: bolanya lepas beneran
-      if (d < 0.86 && (b.sentuh <= 0 || (b.umur > 0.14 && (belok > 0.45 || dx * fx + dz * fz < 0.1)))) this.tapak(o, 0.42 + Math.min(0.24, sp * 0.03), sp > 6 ? 0.36 : 0.32, fx, fz);
-    }
-    b.x = clamp(b.x + b.vx * DT, -FIELD.x + 0.2, FIELD.x - 0.2); b.z = clamp(b.z + b.vz * DT, -FIELD.z + 0.2, FIELD.z - 0.2);
+    // Bola dan langkah satu irama: disentuh tepat waktu kaki ada di depan, melesat sedikit, lalu terkejar lagi di langkah berikutnya.
+    const belok = Math.atan2(Math.sin(o.face - b.arah), Math.cos(o.face - b.arah)); b.arah += belok * (1 - Math.exp(-(sk ? 17 : 11) * DT)); const gx = Math.sin(b.arah), gz = Math.cos(b.arah); let maju = 0.46, samping = -0.10, ikut = 12;
+    if (o.ayun) { maju = 0.44; samping = -0.17; ikut = 26; } else if (sk && !sk.sudah) { maju = 0.46; samping = 0; ikut = 26; } else if (v > 0.9) {
+      const lama = o.fase || 0; o.fase = lama + v * DT / (o.L || 2.2); const dua = v < 6.3, c = o.fk ?? 0.35, u = o.fase - c - Math.floor(o.fase - c), t = dua ? (u % 0.5) * 2 : u, s = dua && u >= 0.5 ? 1 : -1, w = Math.sin(Math.PI * t ** 0.72); if (t < (o.tt ?? 0)) { o.sentuhT = 0.2; this.emit('sentuh', { x: b.x, z: b.z, kuat: v }); } o.tt = t; o.sisi = s;
+      maju = 0.50 + w * (0.08 + v * (dua ? 0.022 : 0.042)); samping = s * 0.07 * (1 - t); ikut = b.umur < 0.3 ? 15 : 34;
+    } else o.tt = 1;
+    if (b.y > 0.05) { const k = Math.min(1, b.y / 0.5); maju += (0.25 - maju) * k; samping *= 1 - k; }   // bola yang diredam jatuh di sepanjang badan
+    const e = 1 - Math.exp(-ikut * DT), nx = b.x + (o.x + gx * maju + gz * samping - b.x) * e, nz = b.z + (o.z + gz * maju - gx * samping - b.z) * e; b.vx = o.vx; b.vz = o.vz; b.x = clamp(nx, -FIELD.x + 0.2, FIELD.x - 0.2); b.z = clamp(nz, -FIELD.z + 0.2, FIELD.z - 0.2);
   }
 
   moveBall() {
