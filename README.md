@@ -27,3 +27,14 @@ sh tools/tayang.sh
 ```
 
 Sumber dan lisensi bahan ada di `aset/LISENSI.txt`.
+
+## Bikin ulang karakter
+
+Bentuk dasarnya dari rumus di `tools/kartun.mjs`, lalu dipahat di Blender (kain dijatuhkan, helai rambut, bayangan lipatan). Butuh Python 3.13 dan `pip install bpy==5.3.1 pillow`.
+
+```bash
+mkdir -p mentah
+MENTAH=mentah node tools/kartun.mjs ./node_modules/meshoptimizer asep
+python tools/blender_karakter.py mentah aset asep 1024 8
+DARI=mentah node tools/kartun.mjs ./node_modules/meshoptimizer asep
+```
