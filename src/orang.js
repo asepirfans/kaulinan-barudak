@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const V = THREE.Vector3, Q = THREE.Quaternion;
-const v1 = new V(), v2 = new V(), v3 = new V(), v4 = new V(), v5 = new V(), q1 = new Q(), q2 = new Q(), q3 = new Q(), m1 = new THREE.Matrix4();
+const v1 = new V(), v2 = new V(), v3 = new V(), v4 = new V(), v5 = new V(), q1 = new Q(), q2 = new Q(), q3 = new Q(), q4 = new Q(), m1 = new THREE.Matrix4();
 const ANGGOTA = ['upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'thighL', 'thighR', 'shinL', 'shinR'];
 // batas putar tiap tulang dari pose berdiri, dalam radian
 const BADAN = [['spine', .72], ['chest', .52], ['clavicleL', .42], ['clavicleR', .42], ['handL', .85], ['handR', .85], ['footL', .85], ['footR', .85], ['toeL', .7], ['toeR', .7]], LEHER = [['neck', .55], ['head', .8]];
@@ -121,6 +121,19 @@ export class Orang {
   }
   /** Gerak satu kali dari detik a sampai b. */
   sekaliMain(n, a = 0, b = 9, skala = 1, fade = .1) { const x = this.aksiOf(n); for (const [k, y] of Object.entries(this.aksi)) if (k !== n && y.isRunning()) y.fadeOut(fade); x.reset().setLoop(THREE.LoopOnce).fadeIn(fade).play(); x.time = a; x.timeScale = skala; x.clampWhenFinished = true; this.main = n; this.sekali = { sisa: (Math.min(b, x.getClip().duration) - a) / skala }; }
+  /** Tempel satu saat dari rekaman gerak ke badan, seberat w, langsung per tulang. */
+  tempel(n, t, w, kecuali = null) {
+    if (w <= .005) return; const c = this.gudang.klip[n], f = Math.max(0, Math.min(t, c.duration - .001)) * c.fps, i = Math.floor(f), u = f - i, h = this.b.hips, p = c.pinggul, j = Math.min(i + 1, p.length / 3 - 1); for (const tr of c.tracks) { const nm = tr.name.slice(0, -11), b = this.b[nm]; if (!b || kecuali?.(nm)) continue; const v = tr.values, m = Math.min(i + 1, v.length / 4 - 1); b.quaternion.slerp(q1.fromArray(v, i * 4).slerp(q2.fromArray(v, m * 4), u), w); } h.position.y += (this.pinggul0.y + (p[i * 3 + 1] * (1 - u) + p[j * 3 + 1] * u) * this.skala - h.position.y) * w; this.root.updateMatrixWorld(true);
+  }
+  /** Samakan langkah lari dengan irama menggiring: f = bagian putaran langkah 0..1. */
+  irama(f) { const a = this.aksi[this.main]; if (!a) return; a.timeScale = 0; a.time = (f - Math.floor(f)) * a.getClip().duration; }
+  /** Lari kencang: paha diayun lebih lebar, lutut depan diangkat, lengan mompa berlawanan. f = putaran langkah, c = saat kaki kanan paling depan. */
+  larilebar(f, c, w) {
+    if (w <= .02) return; this.root.updateMatrixWorld(true); const X = this.arah(1, 0, 0), putar = (n, a) => { const b = this.b[n]; this.putarDunia(b, q4.setFromAxisAngle(X, a).multiply(b.getWorldQuaternion(new Q()))); b.updateMatrixWorld(true); }; putar('spine', .07 * w);
+    for (const [S, s] of [['R', 0], ['L', .5]]) { const d = Math.cos((f - c - s) * Math.PI * 2), angkat = Math.max(0, Math.cos((f - c - s + .13) * Math.PI * 2)); putar('thigh' + S, -(d > 0 ? .40 * d : .20 * d) * w - angkat * .10 * w); if (angkat > 0) { const E = this.engsel('thigh' + S, 'shin' + S, 'foot' + S); this.b['shin' + S].quaternion.multiply(q1.setFromAxisAngle(E.n, angkat * angkat * .35 * w)); } }
+    const s = this.skala; for (const [S, d] of [['R', -1], ['L', 1]]) { const a = Math.cos((f - c + (S === 'R' ? .5 : 0)) * Math.PI * 2), z = a > 0 ? .24 * a : .20 * a, y = .70 + (a > 0 ? .16 * a : -.02 * a); this.tangan(S, this.titik(d * (.215 - Math.max(0, a) * .07) * s, y * s, (.02 + z) * s), w * .9, this.arah(d * .55, -.55, -1)); this.genggam(S, .75 * w); }
+  }
+  putaran() { const a = this.aksi[this.main]; return a ? a.time / a.getClip().duration : 0; }
   mimik(k = {}) { this.jiwa.rasa(k); }
   ngomong(t = 1.5) { this.jiwa.ngomong(t); }
   /** Titik tengah muka di dunia. */
@@ -183,7 +196,7 @@ export class Orang {
   /** Batas gerak tulang lain: makin dekat batas makin berat, jadi tidak ada leher terpelintir atau pinggang patah. */
   batas(daftar) { for (const [n, maks] of daftar) { const q = this.b[n].quaternion; if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); const s = Math.hypot(q.x, q.y, q.z), r = 2 * Math.atan2(s, q.w), a = maks * .7; if (r <= a || s < 1e-5) continue; const u = a + (maks - a) * (1 - Math.exp(-(r - a) / (maks - a))), k = Math.sin(u / 2) / s; q.set(q.x * k, q.y * k, q.z * k, Math.cos(u / 2)); } }
   /** Otot punya kecepatan: tangan dan kaki tidak bisa pindah pose dalam sekejap. */
-  luwes(dt) { const L = this.lama ||= {}; for (const n of ANGGOTA) { const q = this.b[n].quaternion, p = L[n]; if (!p) { L[n] = q.clone(); continue; } if (dt) { const a = p.angleTo(q), m = (n[0] === 'u' || n[0] === 'f' ? 17 : 15) * dt; if (a > m) q.copy(p.slerp(q, m / a)); } p.copy(q); } }
+  luwes(dt) { const L = this.lama ||= {}; for (const n of ANGGOTA) { const q = this.b[n].quaternion, p = L[n]; if (!p) { L[n] = q.clone(); continue; } if (dt) { const a = p.angleTo(q), m = (n[0] === 'u' || n[0] === 'f' ? 17 : 15) * dt * (this.gesit || 1); if (a > m) q.copy(p.slerp(q, m / a)); } p.copy(q); } }
   /** Kaki diatur dari sudut sendi (radian): paha ke depan, paha ke samping, dan tekuk lutut. */
   sudutKaki(S, paha, buka, lutut, kuat = 1) { if (kuat <= 0) return; const d = S === 'L' ? 1 : -1, A = this.b['thigh' + S], B = this.b['shin' + S], E = this.engsel('thigh' + S, 'shin' + S, 'foot' + S); A.parent.updateWorldMatrix(true, false); const d1 = this.arah(d * Math.sin(buka), -Math.cos(paha) * Math.cos(buka), Math.sin(paha) * Math.cos(buka)).normalize(), depan = this.arah(d * .12, Math.sin(paha), Math.cos(paha)), n = depan.addScaledVector(d1, -depan.dot(d1)).normalize().cross(d1).normalize(); q1.setFromRotationMatrix(m1.makeBasis(d1, v4.copy(n).cross(d1), n).multiply(E.m0)); A.parent.getWorldQuaternion(q3).invert(); A.quaternion.slerp(q3.multiply(q1), kuat); B.quaternion.slerp(q1.setFromAxisAngle(E.n, lutut - E.th), kuat); A.updateWorldMatrix(false, true); }
   /** Jari menggenggam: 0 terbuka, 1 mengepal. */
