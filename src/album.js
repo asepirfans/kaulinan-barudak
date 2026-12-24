@@ -12,7 +12,7 @@ export const BAGIAN = [['Barudak', 0, 6], ['Warga kampung', 6, 12], ['Kaulinan',
 const cari = Object.fromEntries(KARTU.map((k) => [k.id, k])), WARNA = ['#d63d22', '#1f7a45', '#1470b8', '#d97a06', '#8a5a00'];
 export const warna = (k) => WARNA[k.no <= 6 ? 0 : k.no <= 12 ? 1 : k.no <= 18 ? 2 : k.no <= 24 ? 3 : 4];
 export class Simpanan {
-  constructor(simpan) { this.s = simpan; let d = {}; try { d = JSON.parse(simpan.get('buku') || '{}') || {}; } catch { /* rusak: mulai baru */ } this.d = { badan: null, nama: '', kartu: {}, piala: { ke: 0, musim: 0, juara: 0 }, ...d }; for (const k in this.d.kartu) if (!cari[k]) delete this.d.kartu[k]; }
+  constructor(simpan) { this.s = simpan; let d = {}; try { d = JSON.parse(simpan.get('buku') || '{}') || {}; } catch { /* rusak: mulai baru */ } this.d = { badan: null, nama: '', kartu: {}, piala: { ke: 0, musim: 0, juara: 0 }, bintang: {}, ...d }; for (const k in this.d.kartu) if (!cari[k]) delete this.d.kartu[k]; }
   tulis() { this.s.set('buku', JSON.stringify(this.d)); }
   punya(id) { return this.d.kartu[id] || 0; }
   get jumlah() { return KARTU.filter((k) => this.punya(k.id)).length; }

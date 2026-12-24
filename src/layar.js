@@ -14,7 +14,7 @@ export class Layar {
   contohNama(n) { $('profilNama').placeholder = namaAsli(n); }
   jadi() { const d = this.sp.d; d.badan = document.querySelector('#profilAnak input:checked')?.value || 'asep'; d.nama = $('profilNama').value.replace(/\s+/g, ' ').trim().slice(0, 10); $('profilNama').blur(); this.sp.tulis(); this.S('cring'); this.ganti(); }
   // ---------- tombol di halaman utama
-  segar() { const d = this.sp.d, n = d.badan || 'asep'; $('diriMuka').src = `aset/muka/${n}.jpg`; $('diriNama').textContent = d.nama || namaAsli(n); $('jmlAlbum').textContent = `${this.sp.jumlah}/${KARTU.length}`; $('jmlPiala').textContent = `${Math.min(d.piala.ke, KAMPUNG.length)}/${KAMPUNG.length}`; }
+  segar() { const d = this.sp.d, n = d.badan || 'asep'; $('diriMuka').src = `aset/muka/${n}.jpg`; $('diriNama').textContent = d.nama || namaAsli(n); $('jmlAlbum').textContent = `${this.sp.jumlah}/${KARTU.length}`; $('jmlPiala').textContent = `${Math.min(d.piala.ke, KAMPUNG.length)}/${KAMPUNG.length}`; $('lawanPiala').textContent = KAMPUNG[d.piala.ke] ? `Lawan ${KAMPUNG[d.piala.ke].nama}` : 'Juara!'; $('jmlBintang').textContent = Object.values(d.bintang).reduce((a, b) => a + b, 0); }
   // ---------- album
   album() {
     const s = this.sp; $('albumJumlah').textContent = `${s.jumlah} dari ${KARTU.length} kartu`; const penuh = KARTU.every((k) => k.langka || s.punya(k.id)); $('tukar').disabled = s.dobel < 3 || penuh; $('tukar').textContent = penuh ? 'Kartu biasa lengkap' : `Tukar 3 dobel (${s.dobel})`;
