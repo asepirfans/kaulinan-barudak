@@ -1,5 +1,16 @@
 // Piala Antar Kampung: delapan lawan, tiap kampung punya permainan andalan dan jagoannya sendiri.
-const K = (id, nama, game, tingkat, kain, cowok, cewek, kata, peran) => ({ id, nama, game, tingkat, kain, cowok, cewek, kata, peran });
+// Regu tiap kampung: badan, warna kulit (kosong = aslinya), ukuran, dan ciri muka tambahan. Urutannya kiper dulu.
+const REGU = {
+  cibodas: [['jajang'], ['euis'], ['aceng', '#c58a60', .97, { alis: 1.1, plester: 0 }], ['dudung'], ['barna']],
+  leuwi: [['aceng', '', 1.04], ['kabul', '#b57a50', 1, { alis: 1.5 }], ['tini', '#d09a70'], ['jajang', '#a06a45'], ['euis']],
+  pasir: [['engkos'], ['barna', '#b07a54', 1.02], ['euis', '#c9956c', .97, { bintik: 0 }], ['dudung', '#b07a52'], ['kabul']],
+  hilir: [['kabul', '#a06a48', 1.03], ['tini', '#c08a62'], ['engkos', '#a8734e', .97], ['barna', '#b57f58'], ['jajang', '#b07a54']],
+  karang: [['dudung', '', 1.05], ['tini'], ['jajang', '#b67c55', .95, { alis: 1.6, alisY: 0 }], ['aceng'], ['euis']],
+  puncak: [['barna', '', 1.08], ['euis', '#e6b48a'], ['kabul', '#c98f66', .98, { iris: 1.1 }], ['engkos'], ['tini']],
+  jembatan: [['dudung', '#bb865d', 1.07, { alisS: .014, sayup: .2 }], ['engkos', '#c08a62', 1.05, { plester: 1, alisS: .010 }], ['barna', '#a87350', 1.04, { alis: 1.7, alisY: -.004, alisS: .014, mataT: .8, tawa: 1 }], ['tini', '#c9946a'], ['aceng']],
+  gunung: [['jajang', '#b98258', 1.16, { kumis: 1, alis: 1.9, alisS: .014, alisY: -.006, merona: .2, ompong: 0 }], ['aceng', '', 1.10, { kumis: 1, alis: 2, alisS: .016 }], ['tini', '#d3a077', 1.08, { alis: 1.4, alisS: .016 }], ['kabul', '#a8734e', 1.08], ['dudung', '#c08a62', 1.1, { kumis: 1 }]],
+};
+const K = (id, nama, game, tingkat, kain, cowok, cewek, kata, peran) => ({ id, nama, game, tingkat, kain, cowok, cewek, kata, peran, regu: REGU[id] });
 export const KAMPUNG = [
   K('cibodas', 'Cibodas', 'kaleci', 0, ['#3f86d8', '#ffffff', '#22416f', '#9cc7f5'], ['Jajang', 'Cecep', 'Oman'], ['Euis', 'Iis'], 'Gacoan aing teu pernah éléh. Kaleci maneh siap-siap pindah saku!'),
   K('leuwi', 'Leuwi Gede', 'bola', 0, ['#e5484d', '#ffe9c4', '#5b1f22', '#ffb3a8'], ['Aceng', 'Dadang', 'Uus'], ['Neneng', 'Wati'], 'Lapang di kampung kami lebih gede. Di sini mah pemanasan.'),

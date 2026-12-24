@@ -11,9 +11,9 @@ export const TEAMS = [
 
 // speed: kecepatan lari, steal: rebutan per detik, keeper: jago nangkis, shoot: nafsu nembak
 export const LEVELS = {
-  santai: { speed: 0.84, steal: 0.7, keeper: 0.66, shoot: 0.28, slide: 0.1 },
-  biasa: { speed: 0.95, steal: 1.3, keeper: 0.8, shoot: 0.42, slide: 0.3 },
-  jago: { speed: 1.04, steal: 2.1, keeper: 0.92, shoot: 0.6, slide: 0.6 },
+  santai: { speed: 0.84, steal: 0.7, keeper: 0.66, shoot: 0.28, slide: 0.1, gaya: 0.25 },
+  biasa: { speed: 0.95, steal: 1.3, keeper: 0.8, shoot: 0.42, slide: 0.3, gaya: 0.8 },
+  jago: { speed: 1.04, steal: 2.1, keeper: 0.92, shoot: 0.6, slide: 0.6, gaya: 1.8 },
 };
 
 // Yang lewat waktu main: pedagang (punya stop) mangkal di pinggir garis, hewan nyelonong ke lapangan. r: lebar badan, stop: berapa detik mangkal, nyeruduk: bikin pemain terpental.

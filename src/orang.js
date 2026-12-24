@@ -14,12 +14,12 @@ const BADAN = [['spine', .72], ['chest', .52], ['clavicleL', .42], ['clavicleR',
 export async function ambilBiner(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return bytes((await r.json()).data).buffer; }
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const RAMBUT = { ucup: 'short02', asep: 'short01', eneng: 'toigo_blunt_bob_with_bangs', ujang: 'short02', dede: 'afro01', mang: 'short02' };
-const NOMOR = { ucup: '1', asep: '10', eneng: '7', ujang: '1', siti: '9', dede: '11' };
+const NOMOR = { ucup: '1', asep: '10', eneng: '7', ujang: '1', siti: '9', dede: '11', jajang: '1', aceng: '9', engkos: '8', kabul: '7', dudung: '5', barna: '11', euis: '10', tini: '6' };
 export const NAMA = { ucup: 'Ucup', asep: 'Asep', eneng: 'Eneng', ujang: 'Ujang', siti: 'Siti', dede: 'Dede' };
 
-const NAMA_ASLI = { ...NAMA };
+const NAMA_ASLI = { ...NAMA, jajang: 'Jajang', aceng: 'Aceng', engkos: 'Engkos', kabul: 'Kabul', dudung: 'Dudung', barna: 'Barna', euis: 'Euis', tini: 'Tini' };
 /** Nomor dan nama di kaos: depan di kiri, belakang di kanan. Sedikit pudar seperti sablon yang sering dicuci. */
-function sablon(nama, teks = NAMA[nama], tinta = null) {
+function sablon(nama, teks = NAMA[nama] || NAMA_ASLI[nama], tinta = null) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), w = tinta || (nama === 'asep' || nama === 'eneng' ? '#1d5a35' : '#ece5d4'); g.fillStyle = w; g.textAlign = 'center';
   g.font = '700 60px "Arial Narrow",Arial,sans-serif'; g.fillText(NOMOR[nama], 128, 92); g.font = '700 118px "Arial Narrow",Arial,sans-serif'; g.fillText(NOMOR[nama], 384, 178); g.font = '700 34px "Arial Narrow",Arial,sans-serif'; g.fillText(teks.toUpperCase(), 384, 66, 150);
   g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .5})`; g.fillRect(Math.random() * 512, Math.random() * 256, 1 + Math.random() * 3, 1); }
@@ -89,14 +89,16 @@ export class Gudang {                                    // satu kali muat, dipa
     this.muatan[nama] = g;
   }
   async muat(names, lapor = () => {}) { let n = 0; const all = [this.gerak(), ...names.map((x) => this.orang(x))]; await Promise.all(all.map((p) => p.then(() => lapor(++n / all.length)))); }
+  /** Muat badan yang belum ada, misalnya anak kampung lawan. */
+  async butuh(nama) { await Promise.all([...new Set(nama)].filter((n) => !this.muatan[n]).map((n) => ((this.janji ||= {})[n] ||= this.orang(n)))); }
   buat(nama, dandan) { return new Orang(this, nama, dandan); }
 }
 
 const DUDUK = {};
 export class Orang {
   /** Ganti baju: warna kaos dan celana dari daftar seragam, tulisan punggung dari nama pemain. */
-  dandan({ asli, seragam, punggung }) {
-    const N = this.nama, gd = this.gudang; if (seragam && asli) { const W = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }; this.badan.traverse((o) => { const j = o.name.replace('garis_', ''); if (!o.isSkinnedMesh || (j !== 'kaos' && j !== 'badan')) return; const ganti = j === 'kaos' ? [[0, 0], [1, 1]] : N === 'siti' ? [[2, 2]] : [[2, 2], [3, 3]], k = [N, o.name, ...seragam].join(); let g = (gd.lemari ||= {})[k]; if (!g) { g = gd.lemari[k] = o.geometry.clone(); const c = g.attributes.color, P = ganti.map(([a, b]) => [W(asli[a]), W(seragam[b])]); for (let i = 0; i < c.count; i++) for (const [a, b] of P) if (Math.abs(c.getX(i) - a[0]) + Math.abs(c.getY(i) - a[1]) + Math.abs(c.getZ(i) - a[2]) < .02) { c.setXYZ(i, ...b); break; } c.needsUpdate = true; } o.geometry = g; }); }
+  dandan({ asli, seragam, punggung, kulit }) {
+    const N = this.nama, gd = this.gudang; if ((seragam || kulit) && asli) { const W = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }; this.badan.traverse((o) => { const j = o.name.replace('garis_', ''); if (!o.isSkinnedMesh || !['kaos', 'badan', 'kepala'].includes(j) || (j === 'kepala' && !kulit) || (j === 'kaos' && !seragam)) return; const ganti = !seragam || j === 'kepala' ? [] : j === 'kaos' ? [[0, 0], [1, 1]] : N === 'siti' ? [[2, 2]] : [[2, 2], [3, 3]], k = [N, j, o.geometry.index.count, ...(seragam || []), kulit?.[1]].join(); let g = (gd.lemari ||= {})[k]; if (!g) { g = gd.lemari[k] = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) g.setAttribute(n, o.geometry.attributes[n]); g.setIndex(o.geometry.index); g.setAttribute('color', o.geometry.attributes.color.clone()); const c = g.attributes.color, P = ganti.map(([a, b]) => [W(asli[a]), W(seragam[b])]); if (kulit && j !== 'kaos') P.push(kulit.map(W)); for (let i = 0; i < c.count; i++) for (const [a, b] of P) if (Math.abs(c.getX(i) - a[0]) + Math.abs(c.getY(i) - a[1]) + Math.abs(c.getZ(i) - a[2]) < .02) { c.setXYZ(i, ...b); break; } c.needsUpdate = true; } o.geometry = g; }); }
     if (seragam || punggung) this.badan.traverse((o) => { if (o.name !== 'kaos' || !o.material.userData.pesan?.sablon) return; const l = seragam ? new THREE.Color(seragam[0]).getHSL({}, THREE.SRGBColorSpace).l : null, tinta = l === null ? null : l > .55 ? '#1d3a2a' : '#f4ecd8', k = ['sb', N, punggung, tinta].join(); const t = (gd.kainSablon ||= {})[k] ||= sablon(N, punggung || NAMA_ASLI[N], tinta); const lama = o.material; o.material = cat('kaos', { ...lama.userData.pesan, sablon: t }); });
   }
   constructor(gudang, nama, dandan = null) {
@@ -104,7 +106,7 @@ export class Orang {
     this.b = {}; this.wajah = []; if (dandan) this.dandan(dandan);
     let rangka = null; this.badan.traverse((o) => { if (!o.isSkinnedMesh) return; const k = o.skeleton; if (!rangka) rangka = k; else if (k !== rangka && k.bones.length === rangka.bones.length && k.bones.every((b, i) => b === rangka.bones[i] && k.boneInverses[i].elements.every((e, j) => Math.abs(e - rangka.boneInverses[i].elements[j]) < 1e-5))) o.skeleton = rangka; });   // satu rangka untuk semua bagian: selalu serempak dan lebih ringan
     this.badan.traverse((o) => { if (o.isBone) this.b[o.name] = o; else if (o.morphTargetDictionary) this.wajah.push(o); if (o.isMesh && o.material.userData.pandang) { o.material = this.bolaMata = o.material.clone(); bermata(o.material); } });
-    this.gambarMuka = mukaSendiri(this.badan); this.telapak = this.badan.userData.telapak; if (this.telapak) this.root.add(this.jejak = new Jejak()); this.turunan = 0; this.alas = 0; this.mixer = new THREE.AnimationMixer(this.badan); this.aksi = {}; this.main = ''; this.sekali = null;
+    this.gambarMuka = mukaSendiri(this.badan, dandan?.muka); this.telapak = this.badan.userData.telapak; if (this.telapak) this.root.add(this.jejak = new Jejak()); this.turunan = 0; this.alas = 0; this.mixer = new THREE.AnimationMixer(this.badan); this.aksi = {}; this.main = ''; this.sekali = null;
     this.badan.updateMatrixWorld(true); this.pinggul0 = this.b.hips.position.clone(); this.skala = this.pinggul0.y / .609;
     this.kaki = this.b.thighL.getWorldPosition(v1).distanceTo(this.b.footL.getWorldPosition(v2)); this.tapak = this.b.footL.getWorldPosition(v1).y;
     this.jiwa = new Jiwa(this); this.k0 = this.skala; this.lihat = null; this.lihatH = null; this.t = Math.random() * 9; this.bobot = 0;
